@@ -180,8 +180,13 @@ export async function ask(answers: Answers, question: string, lang: Lang): Promi
   if (hit) return { ...(hit as AskReply), origin: "cache" };
   const keep = savedAsks[k];
   const refuse = (origin: Origin): AskReply => ({ kind: "ask", covered: false, answer: NO_SOURCE[lang], citations: [], origin });
-  if (demoMode() === "fixtures")
-    return keep ? { ...keep, origin: "saved" } : { ...refuse("unavailable"), answer: unavailable(lang) };
+  if (demoMode() === "fixtures") {
+    if (keep) return { ...keep, origin: "saved" };
+    const answer = lang === "es"
+      ? "Las preguntas nuevas requieren una clave de la API de Gemini. Elija una respuesta guardada del hogar de ejemplo."
+      : "New questions require a Gemini API key. Choose a saved answer for the sample home.";
+    return { ...refuse("unavailable"), answer };
+  }
 
   const { entries } = await buildContext(answers);
   const data = JSON.stringify(entries.map(({ key, data }) => ({ key, ...data })));

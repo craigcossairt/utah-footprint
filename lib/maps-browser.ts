@@ -1,11 +1,10 @@
-// Loads the Google Maps JavaScript API in the browser with a plain script tag. No dependency, no @types/google.maps.
-// The key is a browser key (restricted by referrer in Google Cloud), so it is safe to expose as NEXT_PUBLIC_.
+import { demoMode } from "./demo-mode";
 
-export const MAPS_BROWSER_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY ?? "";
+// Include the restricted browser key only in a build that opts into live maps.
+const MAPS_BROWSER_KEY = process.env.ECOSWITCH_MAPS_BROWSER_KEY ?? "";
 
-// The map link is hidden when there is no key, and on stage when the build runs in fixtures mode.
 export function mapsAvailable(): boolean {
-  return MAPS_BROWSER_KEY !== "" && process.env.NEXT_PUBLIC_DEMO_MODE !== "fixtures";
+  return demoMode() === "live" && MAPS_BROWSER_KEY !== "";
 }
 
 // The few parts of the Maps API we call, typed locally.
@@ -36,6 +35,7 @@ export type Maps = {
 let loading: Promise<Maps> | null = null;
 
 export function loadMaps(): Promise<Maps> {
+  if (!mapsAvailable()) return Promise.reject(new Error("Live maps require a Google Maps API key."));
   const w = window as unknown as { google?: { maps?: Maps } };
   if (w.google?.maps?.geometry) return Promise.resolve(w.google.maps);
   if (loading) return loading;

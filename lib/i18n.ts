@@ -24,6 +24,10 @@ export const t = {
     saves: "Saves about",
     ofYour: (area: string) => `of your ${area.toLowerCase()} number`,
     planTitle: "Your plan, in plain words",
+    demoTrust: "This demo uses local calculations and saved examples. Live plans and new questions require a Gemini API key.",
+    sampleQuestions: "Saved answers for the sample home",
+    loadingPlan: "Preparing your plan…",
+    loadingAnswer: "Loading the saved answer…",
     trustLead: "Our formulas do the math. Gemini only explains it.",
     trust:
       "It sees the results above and our sourced facts, never your ZIP code or name. It must name the facts it used, and we block any answer with a number that isn't in our data.",
@@ -44,8 +48,8 @@ export const t = {
     factsUsed: "Facts used",
     origin: {
       gemini: "Written by Gemini from the facts listed below.",
-      saved: "A saved Gemini answer, shown because the live call didn't come back.",
-      template: "Gemini isn't available, so this comes straight from our formulas.",
+      saved: "Saved example from Gemini.",
+      template: "Calculated from your answers using our formulas.",
     },
     cardsNote: "",
     detailsTitle: "The details: how each number was worked out",
@@ -72,6 +76,10 @@ export const t = {
     saves: "Ahorra unos",
     ofYour: (area: string) => `de su número de ${({ Water: "agua", Energy: "energía", Air: "aire" } as Record<string, string>)[area] ?? area}`,
     planTitle: "Su plan, en palabras sencillas",
+    demoTrust: "Esta demo usa cálculos locales y ejemplos guardados. Los planes con IA y las preguntas nuevas requieren una clave de la API de Gemini.",
+    sampleQuestions: "Respuestas guardadas del hogar de ejemplo",
+    loadingPlan: "Preparando su plan…",
+    loadingAnswer: "Cargando la respuesta guardada…",
     trustLead: "Nuestras fórmulas hacen las cuentas. Gemini solo las explica.",
     trust:
       "Ve los resultados de arriba y nuestros datos con fuente, nunca su código postal ni su nombre. Debe nombrar los datos que usó, y bloqueamos cualquier respuesta con un número que no esté en nuestros datos.",
@@ -92,8 +100,8 @@ export const t = {
     factsUsed: "Datos usados",
     origin: {
       gemini: "Escrito por Gemini con los datos de abajo.",
-      saved: "Una respuesta guardada de Gemini, porque la llamada en vivo no respondió.",
-      template: "Gemini no está disponible, así que esto viene directo de nuestras fórmulas.",
+      saved: "Ejemplo guardado de Gemini.",
+      template: "Calculado con nuestras fórmulas a partir de sus respuestas.",
     },
     cardsNote: "La tarjeta de energía está en inglés por ahora.",
     detailsTitle: "Los detalles: cómo se calculó cada número",
@@ -109,6 +117,7 @@ export const areaName = (lang: Lang, id: string, label: string) => (lang === "es
 const whenIn = (locale: string) => (utc: string) =>
   new Date(utc).toLocaleString(locale, {
     timeZone: "America/Denver",
+    year: "numeric",
     month: "short",
     day: "numeric",
     hour: "numeric",
@@ -126,7 +135,7 @@ const aqiIn = (lang: Lang) => (aqi: number) =>
 
 export const home = {
   en: {
-    kicker: (stale: boolean) => `Utah, ${stale ? "earlier reading" : "today"}`,
+    kicker: (stale: boolean) => `Utah, ${stale ? "saved readings for this demo" : "today"}`,
     lakeBefore: "The Great Salt Lake is ",
     feet: (gap: string) => `${gap} feet`,
     lakeAfter: " below healthy.",
@@ -135,7 +144,7 @@ export const home = {
     gaugeSource: "USGS gauge",
     healthySource: "Healthy range",
     range: (min: string, max: string) => `${min} to ${max} ft`,
-    todayIs: (level: string) => `Today: ${level} ft`,
+    todayIs: (level: string) => `Lake level: ${level} ft`,
     airTitle: "Air in Salt Lake City",
     aqiWord: aqiIn("en"),
     airNote: (when: string) => `Air quality index, estimated ${when}.`,
@@ -153,7 +162,7 @@ export const home = {
     when: whenIn("en-US"),
   },
   es: {
-    kicker: (stale: boolean) => `Utah, ${stale ? "lectura anterior" : "hoy"}`,
+    kicker: (stale: boolean) => `Utah, ${stale ? "lecturas guardadas para esta demo" : "hoy"}`,
     lakeBefore: "El Gran Lago Salado está ",
     feet: (gap: string) => `${gap} pies`,
     lakeAfter: " por debajo de su nivel saludable.",
@@ -162,7 +171,7 @@ export const home = {
     gaugeSource: "Medidor del USGS",
     healthySource: "Nivel saludable",
     range: (min: string, max: string) => `${min} a ${max} pies`,
-    todayIs: (level: string) => `Hoy: ${level} pies`,
+    todayIs: (level: string) => `Nivel del lago: ${level} pies`,
     airTitle: "Aire en Salt Lake City",
     aqiWord: aqiIn("es"),
     airNote: (when: string) => `Índice de calidad del aire, estimado el ${when}.`,

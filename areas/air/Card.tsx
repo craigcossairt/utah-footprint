@@ -1,5 +1,6 @@
 import type { AreaResult, Lang } from "@/lib/contract";
 import { AreaCard, SourceLink } from "@/components/ui/area-card";
+import { demoMode } from "@/lib/demo-mode";
 import { aqiWord, todaySources } from "@/lib/today";
 import type { AirMoney, AirResult } from "./calc";
 import { fact, facts, programs } from "./facts";
@@ -21,6 +22,7 @@ const T = {
   en: {
     title: "Air",
     whereYouLive: "The air where you live",
+    savedAir: "Sample air quality",
     alertTitle: "Bad-air alert",
     alertDay: (day: string, word: string, aqi: number) => `${day}: forecast ${word}, AQI up to ${aqi}.`,
     alertDo: "That day, share the ride, take transit or work from home if you can, and limit hard exercise outdoors.",
@@ -68,6 +70,7 @@ const T = {
   es: {
     title: "Aire",
     whereYouLive: "El aire donde usted vive",
+    savedAir: "Ejemplo de calidad del aire",
     alertTitle: "Alerta de aire malo",
     alertDay: (day: string, word: string, aqi: number) => `${day}: pronóstico ${word}, AQI de hasta ${aqi}.`,
     alertDo:
@@ -138,7 +141,7 @@ export default async function Card({ result, lang = "en" }: { result: AreaResult
       {/* Part two of the card: the air itself. Today, the next 3 days, then the two "why" lines. */}
       <section aria-labelledby="air-where-you-live" className="mt-6">
         <h3 id="air-where-you-live" className="text-sm font-semibold uppercase tracking-wide text-muted">
-          {t.whereYouLive}
+          {demoMode() === "live" ? t.whereYouLive : t.savedAir}
         </h3>
         <TodayAir zip={zip} t={t} />
         <Outlook zip={zip} t={t} />

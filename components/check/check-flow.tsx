@@ -9,6 +9,9 @@ import { CommuteRoute } from "@/components/check/commute-route";
 import { ErrorNote, StepProgress } from "@/components/ui/feedback";
 import { WaterBand } from "@/components/ui/water-band";
 import { STORAGE_KEY, toQuery } from "@/lib/answers";
+import { demoMode } from "@/lib/demo-mode";
+import routes from "@/data/fixtures/routes.json";
+import bill from "@/data/fixtures/bill.json";
 import { mapsAvailable } from "@/lib/maps-browser";
 import { YardMap } from "./yard-map";
 import { VEHICLES, type Answers, type Lang, type Vehicle } from "@/lib/contract";
@@ -52,7 +55,12 @@ const COPY = {
     errYardSize: "Enter a size between 0 and 50,000 square feet.",
     errHeat: "Pick how your home is heated.",
     errKwh: "Enter a number between 50 and 10,000, or leave it empty.",
-    q1: ["What is your ZIP code?", "We use it for the air where you live.", "ZIP code"],
+    q1: ["What is your ZIP code?", demoMode() === "live" ? "We use it for the air where you live." : "Try a Utah ZIP code. This demo uses a saved air reading for Salt Lake City.", "ZIP code"],
+    yardNote: "Map measurements require a Google Maps API key. Pick a size or enter your own.",
+    routeNote: "Address lookup requires a Google Maps API key. Set the miles above or try the sample route.",
+    routeSample: (miles: number) => `Use the sample route (${miles} miles)`,
+    billNote: "Reading a bill requires a Gemini API key. Enter your kWh above or try the sample bill.",
+    billSample: (kwh: number) => `Use the sample bill (${kwh} kWh)`,
     q2: ["How many people live in your home?", "Count everyone, including children.", "One fewer person", "One more person"],
     q3: ["How much lawn do you water?", "Only the grass. A rough guess is fine.", "Lawn size in square feet"],
     q4: ["How far do you drive to work or school?", "One way, on a normal weekday.", "miles one way", "Miles one way", "I don't drive to work or school"],
@@ -89,7 +97,12 @@ const COPY = {
     errYardSize: "Escriba un tamaño entre 0 y 50,000 pies cuadrados.",
     errHeat: "Elija cómo se calienta su hogar.",
     errKwh: "Escriba un número entre 50 y 10,000, o déjelo vacío.",
-    q1: ["¿Cuál es su código postal?", "Lo usamos para el aire donde usted vive.", "Código postal"],
+    q1: ["¿Cuál es su código postal?", demoMode() === "live" ? "Lo usamos para el aire donde usted vive." : "Pruebe con un código postal de Utah. Esta demo usa una lectura guardada del aire de Salt Lake City.", "Código postal"],
+    yardNote: "Medir en el mapa requiere una clave de la API de Google Maps. Elija un tamaño o ingrese el suyo.",
+    routeNote: "Buscar direcciones requiere una clave de la API de Google Maps. Indique las millas arriba o pruebe la ruta de ejemplo.",
+    routeSample: (miles: number) => `Usar la ruta de ejemplo (${miles} millas)`,
+    billNote: "Leer una factura requiere una clave de la API de Gemini. Ingrese los kWh arriba o pruebe la factura de ejemplo.",
+    billSample: (kwh: number) => `Usar la factura de ejemplo (${kwh} kWh)`,
     q2: ["¿Cuántas personas viven en su hogar?", "Cuente a todos, también a los niños.", "Una persona menos", "Una persona más"],
     q3: ["¿Cuánto césped riega?", "Solo el pasto. Un cálculo aproximado está bien.", "Tamaño del césped en pies cuadrados"],
     q4: ["¿Qué tan lejos maneja al trabajo o a la escuela?", "Solo ida, en un día normal entre semana.", "millas de ida", "Millas de ida", "No manejo al trabajo ni a la escuela"],
@@ -136,8 +149,8 @@ export function CheckFlow() {
   const router = useRouter();
   const [lang, setLang] = useState<Lang>("en");
   const [showMap, setShowMap] = useState(true);
-  const [canMap, setCanMap] = useState(false);
-  useEffect(() => setCanMap(mapsAvailable()), []);
+  const canMap = mapsAvailable();
+  const demo = demoMode() === "fixtures";
   const c = COPY[lang];
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("lang") === "es") setLang("es");
@@ -298,6 +311,7 @@ export function CheckFlow() {
 
         {step === 3 && (
           <Question ref={heading} title={c.q3[0]} help={c.q3[1]}>
+            {!canMap && <p className="mb-4 text-sm text-muted">{c.yardNote}</p>}
             {canMap && (
               <div className="mb-6">
                 <p className="font-semibold">{c.measure[0]}</p>
@@ -369,7 +383,16 @@ export function CheckFlow() {
                 onChange={(e) => set({ commuteMiles: Number(e.target.value) })}
                 className="mt-4 h-10 w-full accent-accent"
               />
-              <CommuteRoute lang={lang} disabled={!d.drives} max={60} onMiles={(m) => set({ commuteMiles: m })} />
+              {demo ? (
+                <div className="mt-4">
+                  <p className="text-sm text-muted">{c.routeNote}</p>
+                  <Button type="button" variant="ghost" disabled={!d.drives} onClick={() => set({ commuteMiles: routes[0].miles })}>
+                    {c.routeSample(routes[0].miles)}
+                  </Button>
+                </div>
+              ) : (
+                <CommuteRoute lang={lang} disabled={!d.drives} max={60} onMiles={(m) => set({ commuteMiles: m })} />
+              )}
               <label htmlFor="car" className="mt-4 block font-semibold">
                 {c.car}
               </label>
@@ -441,7 +464,16 @@ export function CheckFlow() {
               />
               <span className="text-muted">{c.q6[3]}</span>
             </div>
-            <BillUpload lang={lang} onUse={(kwh) => (setError(""), set({ kwh }))} />
+            {demo ? (
+              <div className="mt-4">
+                <p className="text-sm text-muted">{c.billNote}</p>
+                <Button type="button" variant="ghost" onClick={() => { setError(""); set({ kwh: String(bill.sample.kwh) }); }}>
+                  {c.billSample(bill.sample.kwh)}
+                </Button>
+              </div>
+            ) : (
+              <BillUpload lang={lang} onUse={(kwh) => (setError(""), set({ kwh }))} />
+            )}
           </Question>
         )}
 

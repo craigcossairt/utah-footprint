@@ -1,7 +1,6 @@
-// DEMO_MODE=fixtures: no network, saved data only. DEMO_MODE=live: real calls with saved fallbacks.
-// Defaults to live so the home page shows today's readings; set fixtures on stage if Wi-Fi fails.
+// next.config.ts sets the same mode for server routes and browser controls.
 export type DemoMode = "fixtures" | "live";
 
 export function demoMode(): DemoMode {
-  return process.env.DEMO_MODE === "fixtures" ? "fixtures" : "live";
+  return process.env.ECOSWITCH_DATA_MODE === "live" ? "live" : "fixtures";
 }

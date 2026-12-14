@@ -11,7 +11,8 @@ const T = {
     change: "What would change it most",
     keep: (d: string) => `Save $${d} a year`,
     alsoSaves: "Also saves",
-    lake: "Great Salt Lake today:",
+    lake: "Great Salt Lake level",
+    savedLake: "Saved Great Salt Lake level",
     feet: "feet",
     below: "feet below the healthy range.",
     inside: ", inside the healthy range.",
@@ -35,7 +36,8 @@ const T = {
     change: "Lo que más lo cambiaría",
     keep: (d: string) => `Ahorre $${d} al año`,
     alsoSaves: "También ahorra",
-    lake: "El Gran Lago Salado hoy:",
+    lake: "Nivel del Gran Lago Salado",
+    savedLake: "Nivel guardado del Gran Lago Salado",
     feet: "pies",
     below: "pies por debajo del nivel sano.",
     inside: ", dentro del nivel sano.",
@@ -64,7 +66,7 @@ export default async function Card({ result, lang = "en" }: { result: AreaResult
     <AreaCard title={t.title} result={{ ...result, actions: [] }} facts={facts} lang={lang}>
       {result.actions.length > 0 ? <MoneyActions result={result as WaterResult} t={t} /> : null}
       <p className="mt-3 text-sm">
-        {t.lake} <span className="num font-semibold">{elevationFt.toFixed(1)}</span> {t.feet}
+        {today.stale ? t.savedLake : t.lake} <span className="num font-semibold">{elevationFt.toFixed(1)}</span> {t.feet}
         {gap > 0 ? (
           <>
             , <span className="num font-semibold">{gap.toFixed(1)}</span> {t.below}

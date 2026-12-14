@@ -61,14 +61,20 @@ function toMonthly(kwh: unknown, days: unknown): BillReply {
 export async function POST(req: Request) {
   const isSample = new URL(req.url).searchParams.get("sample") === "1";
   const savedReply: BillReply = { ok: true, kwh: saved.sample.kwh, days: saved.sample.days, scaled: false, origin: "saved" };
-  const fail = (reason: "type" | "size" | "fixtures" | "unreadable" | "failed", status = 200) =>
+  const fail = (reason: "type" | "size" | "unreadable" | "failed", status = 200) =>
     Response.json(isSample ? savedReply : ({ ok: false, reason } satisfies BillReply), { status: isSample ? 200 : status });
+
+  if (demoMode() === "fixtures") {
+    return isSample ? Response.json(savedReply) : Response.json(
+      { ok: false, reason: "fixtures", error: "Reading a bill requires a Gemini API key. Enter your kWh manually or use the sample bill." },
+      { status: 403 },
+    );
+  }
 
   try {
     const type = (req.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
     if (!TYPES.includes(type)) return fail("type", 415);
     if (Number(req.headers.get("content-length") ?? 0) > MAX_BYTES) return fail("size", 413);
-    if (demoMode() === "fixtures") return fail("fixtures");
     const buf = Buffer.from(await req.arrayBuffer());
     if (buf.byteLength === 0) return fail("type", 400);
     if (buf.byteLength > MAX_BYTES) return fail("size", 413);

@@ -5,9 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import { SourceLink } from "@/components/ui/area-card";
 import { Button } from "@/components/ui/button";
 import { ErrorNote, Skeleton } from "@/components/ui/feedback";
+import { demoMode } from "@/lib/demo-mode";
+import { sample } from "@/lib/sample";
 import type { Answers } from "@/lib/contract";
 import type { AskReply, Citation, Lang, PlanReply } from "@/lib/gemini";
 import { t, type Dict } from "@/lib/i18n";
+
+const demo = demoMode() === "fixtures";
 
 const QUESTIONS = {
   en: ["Does my lawn really affect the lake?", "Which change should I make first?", "Why is my air number so high?"],
@@ -60,7 +64,7 @@ export function Assistant({ answers, lang = "en" }: { answers: Answers; lang?: L
       <p className="mt-3 flex max-w-3xl items-start gap-2 border-l-4 border-lake pl-3 text-sm">
         <ShieldCheck size={20} strokeWidth={2} className="mt-0.5 shrink-0 text-lake" aria-hidden />
         <span>
-          <strong>{d.trustLead}</strong> {d.trust}
+          {demo ? d.demoTrust : <><strong>{d.trustLead}</strong> {d.trust}</>}
         </span>
       </p>
 
@@ -68,13 +72,13 @@ export function Assistant({ answers, lang = "en" }: { answers: Answers; lang?: L
         <div>
           {planState === "loading" ? (
             <div>
-              <p className="text-sm font-semibold">{d.reading}</p>
+              <p className="text-sm font-semibold">{demo ? d.loadingPlan : d.reading}</p>
               <div className="mt-3 space-y-3">
                 <Skeleton className="h-5 w-11/12" />
                 <Skeleton className="h-5 w-9/12" />
                 <Skeleton className="h-5 w-10/12" />
               </div>
-              {slow ? (
+              {slow && !demo ? (
                 <p className="mt-3 text-sm text-muted">
                   {d.slow}
                 </p>
@@ -100,7 +104,7 @@ export function Assistant({ answers, lang = "en" }: { answers: Answers; lang?: L
             </div>
           )}
         </div>
-        <AskBox answers={answers} lang={lang} />
+        <AskBox answers={demo ? sample.answers : answers} lang={lang} />
       </div>
     </section>
   );
@@ -132,32 +136,34 @@ function AskBox({ answers, lang }: { answers: Answers; lang: Lang }) {
   return (
     <div>
       <h3 className="flex items-center gap-2 text-xl font-extrabold">
-        <MessageCircleQuestion size={22} strokeWidth={2} aria-hidden /> {d.askTitle}
+        <MessageCircleQuestion size={22} strokeWidth={2} aria-hidden /> {demo ? d.sampleQuestions : d.askTitle}
       </h3>
-      <form
-        className="mt-3 flex flex-col gap-3 sm:flex-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(q);
-        }}
-      >
-        <label htmlFor="ask" className="sr-only">
-          {d.askLabel}
-        </label>
-        <input
-          ref={input}
-          id="ask"
-          value={q}
-          maxLength={300}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={QUESTIONS[lang][0]}
-          className="min-h-12 flex-1 rounded-control border-2 border-ink bg-surface px-3 py-2"
-        />
-        <Button type="submit" variant="secondary" disabled={state?.loading}>
-          {state?.loading ? d.asking : d.askButton}
-        </Button>
-      </form>
-      <p className="mt-3 text-sm text-muted">{d.tryOne}</p>
+      {!demo && (
+        <form
+          className="mt-3 flex flex-col gap-3 sm:flex-row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(q);
+          }}
+        >
+          <label htmlFor="ask" className="sr-only">
+            {d.askLabel}
+          </label>
+          <input
+            ref={input}
+            id="ask"
+            value={q}
+            maxLength={300}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={QUESTIONS[lang][0]}
+            className="min-h-12 flex-1 rounded-control border-2 border-ink bg-surface px-3 py-2"
+          />
+          <Button type="submit" variant="secondary" disabled={state?.loading}>
+            {state?.loading ? d.asking : d.askButton}
+          </Button>
+        </form>
+      )}
+      {!demo && <p className="mt-3 text-sm text-muted">{d.tryOne}</p>}
       <ul className="mt-1 space-y-1">
         {QUESTIONS[lang].map((s) => (
           <li key={s}>
@@ -171,7 +177,7 @@ function AskBox({ answers, lang }: { answers: Answers; lang: Lang }) {
       <div className="mt-5">
         {state?.loading ? (
           <div>
-            <p className="text-sm font-semibold">{d.checking}</p>
+            <p className="text-sm font-semibold">{demo ? d.loadingAnswer : d.checking}</p>
             <div className="mt-3 space-y-3">
               <Skeleton className="h-5 w-11/12" />
               <Skeleton className="h-5 w-8/12" />

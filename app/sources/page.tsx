@@ -3,6 +3,7 @@ import { SourceLink } from "@/components/ui/area-card";
 import { areas } from "@/lib/areas";
 import { computeAll } from "@/lib/results";
 import { sample } from "@/lib/sample";
+import { demoMode } from "@/lib/demo-mode";
 import { todaySources } from "@/lib/today";
 import { WaterBand } from "@/components/ui/water-band";
 
@@ -23,7 +24,7 @@ export default function Sources() {
       </p>
       <nav aria-label="Jump to a section" className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <a href="#today" className="underline underline-offset-4">
-          Today&apos;s readings
+          Lake and air readings
         </a>
         {areas.map(({ area }) => (
           <a key={area.id} href={`#${area.id}`} className="underline underline-offset-4">
@@ -35,8 +36,10 @@ export default function Sources() {
 
       <div className="mx-auto w-full max-w-5xl px-4 pb-12 lg:px-8">
       <section id="today" className="mt-10 scroll-mt-4 border-t-4 border-ink pt-4">
-        <h2 className="text-2xl font-extrabold">Today&apos;s readings</h2>
-        <p className="mt-1 text-sm text-muted">Fetched live, refreshed every 15 minutes. A saved reading is shown and labelled if a source is down.</p>
+        <h2 className="text-2xl font-extrabold">Lake and air readings</h2>
+        <p className="mt-1 text-sm text-muted">{demoMode() === "fixtures"
+          ? "This demo uses saved measurements. Live lake, air and ZIP code lookups are off."
+          : "Readings refresh every 15 minutes. A saved reading is labelled if a source is down."}</p>
         <ul className="mt-3 divide-y divide-line border-y border-line">
           {Object.values(todaySources).map((s) => (
             <li key={s.url} className="py-3">

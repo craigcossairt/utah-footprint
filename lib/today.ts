@@ -37,7 +37,7 @@ export async function getToday(): Promise<Today> {
   "use cache";
   cacheLife({ stale: 300, revalidate: 900, expire: 3600 });
   const saved = { ...(fallback as Omit<Today, "stale">), stale: true };
-  if (demoMode() === "fixtures") return { ...saved, stale: false };
+  if (demoMode() === "fixtures") return saved;
   try {
     const [usgs, meteo] = await Promise.all([
       getJson("https://waterservices.usgs.gov/nwis/iv/?format=json&sites=10010000&parameterCd=62614"),
